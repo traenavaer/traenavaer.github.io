@@ -127,18 +127,18 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
 /* boat and ferry traffic messages */
 .tgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 20px}
 .tgroup{display:flex;flex-direction:column;gap:6px;min-width:0}
-.tgroup h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--fg);border-bottom:2px solid var(--accent);padding-bottom:4px}
+.tgroup h3{font-size:1.12rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--fg);border-bottom:2px solid var(--accent);padding-bottom:4px}
 .tgroup h3 .cnt{font-family:var(--mono);font-size:.75rem;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:400}
-.tmsg{border:1px solid var(--rule);border-left:4px solid var(--c,var(--warn));border-radius:6px;padding:8px 10px;background:var(--panel)}
-.tmsg summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:1px}
+.tmsg{border:1px solid var(--rule);border-left:5px solid var(--c,var(--warn));border-radius:6px;padding:10px 12px;background:var(--panel)}
+.tmsg summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}
 .tmsg summary::-webkit-details-marker{display:none}
-.tmsg summary::after{content:"Vis mer";font-size:.78rem;color:var(--accent)}
+.tmsg summary::after{content:"Vis mer";font-size:.86rem;font-weight:600;color:var(--accent);margin-top:2px}
 .tmsg[open] summary::after{content:"Vis mindre"}
-.tmsg .tt{font-weight:600;line-height:1.3}
-.tmsg .tm{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
-.tmsg .tx{white-space:pre-line;margin:8px 0 0;font-size:.92rem;overflow-wrap:anywhere}
+.tmsg .tt{font-weight:700;font-size:1.06rem;line-height:1.3}
+.tmsg .tm{font-size:.86rem;line-height:1.35;color:var(--muted)}
+.tmsg .tx{white-space:pre-line;margin:10px 0 0;font-size:1rem;line-height:1.55;overflow-wrap:anywhere}
 .tmsg.cx{--c:var(--crit)} .tmsg.info{--c:var(--accent)}
-.tnone{font-size:.9rem;color:var(--muted);margin:0;padding:6px 0}
+.tnone{font-size:.95rem;color:var(--muted);margin:0;padding:6px 0}
 .cols{display:flex;flex-direction:column;gap:20px}
 .col{display:contents}
 .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o0{order:0}
