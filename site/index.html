@@ -127,6 +127,40 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
 .tmsg.cx{--c:var(--crit)} .tmsg.info{--c:var(--accent)}
 .tnone{font-size:.95rem;color:var(--muted);margin:0;padding:6px 0}
 .cols{display:flex;flex-direction:column;gap:16px}
+/* MET farevarsler */
+.alerts{display:flex;flex-direction:column;gap:10px}
+.alert{background:var(--panel);border:1px solid var(--rule);border-left:6px solid var(--c);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.alert.Yellow{--c:#f0c43f}.alert.Orange{--c:#ff8a3c}.alert.Red{--c:#ff4d5e}
+.alert .ah{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.alert .lvl{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:1px 9px;border-radius:999px;background:var(--c);color:#0b1217}
+.alert .an{font-family:var(--display);font-weight:700;font-size:1.3rem;letter-spacing:.02em}
+.alert .aa{color:var(--muted);font-size:.95rem}
+.alert .at{font-size:.9rem;color:var(--muted)}
+.alert p{margin:0}
+.alert details summary{cursor:pointer;color:var(--accent);font-size:.9rem;font-weight:600}
+.alert details p{margin-top:6px;font-size:.95rem}
+.alerts>.note{padding:0 4px}
+.noalert{font-size:.9rem;color:var(--muted);margin:0;padding:0 4px;display:flex;align-items:center;gap:8px}
+.noalert::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+/* Neste avganger */
+.deps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 20px}
+.dcol{display:flex;flex-direction:column;min-width:0}
+.dcol h3{color:var(--fg);border-bottom:2px solid var(--accent);padding-bottom:4px;margin-bottom:4px;font-size:1.12rem}
+.dep{display:grid;grid-template-columns:62px 1fr auto;gap:2px 10px;align-items:baseline;padding:7px 2px;border-bottom:1px solid var(--rule)}
+.dep:last-child{border-bottom:0}
+.dep .dt{font-family:var(--mono);font-weight:600;font-size:1.02rem;font-variant-numeric:tabular-nums}
+.dep .dt small{display:block;font-family:var(--body);font-weight:400;font-size:.75rem;color:var(--muted)}
+.dep .dt s{display:block;font-weight:400;font-size:.78rem;color:var(--muted)}
+.dep .dd{min-width:0}
+.dep .dd b{font-weight:600}
+.dep .dd span{display:block;font-size:.82rem;color:var(--muted)}
+.dep .md{font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.dep.late .dt{color:var(--warn)} .dep.cx .dt,.dep.cx .dd b{color:var(--crit);text-decoration:line-through}
+.dep .cxl{color:var(--crit);font-weight:700;font-size:.8rem;text-decoration:none!important}
+/* sol */
+.sun{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 16px;padding-top:12px;border-top:1px solid var(--rule)}
+.sun div{display:flex;flex-direction:column;min-width:0}
+.sun .rv{font-size:1.05rem}
 .foot{font-size:.82rem;color:var(--muted);margin:0;padding:0 4px;line-height:1.55}
 .foot a{color:var(--accent)}
 /* Beaufort */
@@ -617,10 +651,132 @@ function trafficPanel(doc){
   }).join("");
   return `<section class="panel">
       <div class="sec-head"><h2>Båt og ferge</h2>${pill}</div>
+      <div id="deps">${depsHtml()}</div>
+      <p class="note">Avganger med sanntid fra <a href="https://entur.no" target="_blank" rel="noopener">Entur</a>. Lokalruta mellom øyene i Træna er ikke tatt med.</p>
+      <h3>Trafikkmeldinger</h3>
       <p class="note"><strong>NB:</strong> «Gjelder til» er hvor lenge Reis Nordland viser meldingen, ikke nødvendigvis hvor lenge avviket varer. Les datoene i selve meldingen for å se hvilke dager den gjelder.</p>
       <div class="tgroups">${groups}</div>
       <p class="note">Trafikkmeldinger fra <a href="https://www.reisnordland.no/trafikkmeldinger" target="_blank" rel="noopener">Reis Nordland</a>, hentet ${fmtTr.format(d(T.fetched))}. Sjekk alltid Reis Nordland før avreise.</p>
     </section>`;
+}
+
+/* ---------- MET farevarsler ---------- */
+const LVL={Yellow:"Gult nivå",Orange:"Oransje nivå",Red:"Rødt nivå"};
+const fmtAl=new Intl.DateTimeFormat("nb-NO",{timeZone:TZ,weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+let LIVE_ALERTS=null;
+function normAlerts(js){
+  const now=Date.now(), order={Red:0,Orange:1,Yellow:2};
+  return (js.features||[]).map(f=>{const p=f.properties||{}, iv=(f.when&&f.when.interval)||[]; return {...p,start:iv[0],end:iv[1]};})
+    .filter(a=>a.type!=="Cancel"&&(!a.end||d(a.end)>now))
+    .sort((a,b)=>(order[a.riskMatrixColor]??3)-(order[b.riskMatrixColor]??3)||String(a.start).localeCompare(String(b.start)));
+}
+function alertsHtml(list){
+  if(!list) return "";
+  const now=Date.now(); list=list.filter(a=>!a.end||d(a.end)>now);
+  if(!list.length) return `<p class="noalert">Ingen farevarsler fra MET for Træna akkurat nå.</p>`;
+  return `<div class="alerts" role="status">${list.map(a=>{
+    const t=a.start&&a.end?`${fmtAl.format(d(a.start))} – ${(fmtKey.format(d(a.start))===fmtKey.format(d(a.end))?fmtClock:fmtAl).format(d(a.end))}`:"";
+    const more=[a.consequences,a.instruction].filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join("");
+    return `<div class="alert ${esc(a.riskMatrixColor||"Yellow")}">
+      <div class="ah"><span class="lvl">${LVL[a.riskMatrixColor]||"Farevarsel"}</span><span class="an">${esc(a.eventAwarenessName||a.event||"Farevarsel")}</span><span class="aa">${esc(a.area||"")}</span></div>
+      ${t?`<div class="at">${t}</div>`:""}
+      ${a.description?`<p>${esc(a.description)}</p>`:""}
+      ${more?`<details><summary>Konsekvenser og råd</summary>${more}</details>`:""}
+    </div>`;}).join("")}
+    <p class="note">Offisielle farevarsler fra MET. Se også <a href="https://www.yr.no/nb/farevarsler" target="_blank" rel="noopener">yr.no/farevarsler</a>.</p></div>`;
+}
+async function liveAlerts(){
+  try{
+    const r=await fetch(`https://api.met.no/weatherapi/metalerts/2.0/current.json?lat=${LAT.toFixed(2)}&lon=${LON.toFixed(2)}&lang=no`);
+    if(!r.ok) return;
+    LIVE_ALERTS=normAlerts(await r.json());
+    const el=$("alerts"); if(el) el.innerHTML=alertsHtml(LIVE_ALERTS);
+  }catch(e){}
+}
+
+/* ---------- Neste avganger (Entur, live i nettleseren) ---------- */
+const TRAENA=new Set(["47694","50291","47697","47030","50048","48663","49172"]); // kaier i Træna kommune
+const DEP_FROM=["NSR:StopPlace:47694","NSR:StopPlace:50291"];          // Træna ferjekai, Træna hurtigbåtkai
+const DEP_TO=["NSR:StopPlace:59907","NSR:StopPlace:49452"];            // Stokkvågen kai, Sandnessjøen hurtigbåtkai
+const DEP_Q=`query($ids:[String]!){stopPlaces(ids:$ids){id name estimatedCalls(numberOfDepartures:40,timeRange:129600,includeCancelledTrips:true){aimedDepartureTime expectedDepartureTime cancellation destinationDisplay{frontText} quay{stopPlace{id name}} serviceJourney{line{publicCode transportSubmode transportMode} passingTimes{quay{stopPlace{id}}}}}}}`;
+let LIVE_DEPS=null;
+const sid=id=>String(id).split(":").pop();
+function depMode(c){ const s=c.serviceJourney.line.transportSubmode||""; return /CarFerry|roadFerry/i.test(s)?"Ferge":"Hurtigbåt"; }
+function cleanName(n){ return String(n||"").replace(/\s*(hurtigbåtkai|ferjekai|kai)\s*$/i,"").trim(); }
+function splitDeps(stops){
+  const from=[], to=[], seen=new Set();
+  for(const sp of stops){
+    const isFrom=DEP_FROM.includes(sp.id);
+    for(const c of sp.estimatedCalls){
+      if(c.serviceJourney.line.transportMode!=="water") continue;
+      const ids=c.serviceJourney.passingTimes.map(p=>sid(p.quay.stopPlace.id));
+      const here=ids.indexOf(sid(c.quay.stopPlace.id)); if(here<0) continue;
+      const after=ids.slice(here+1);
+      const key=c.aimedDepartureTime+c.serviceJourney.line.publicCode+c.quay.stopPlace.id; if(seen.has(key)) continue; seen.add(key);
+      if(isFrom){ if(after.some(x=>!TRAENA.has(x))) from.push(c); }
+      else if(after.some(x=>TRAENA.has(x))) to.push(c);
+    }
+  }
+  const by=(a,b)=>d(a.expectedDepartureTime||a.aimedDepartureTime)-d(b.expectedDepartureTime||b.aimedDepartureTime);
+  return {from:from.sort(by).slice(0,6), to:to.sort(by).slice(0,6)};
+}
+function depRow(c,dir){
+  const aim=d(c.aimedDepartureTime), exp=d(c.expectedDepartureTime||c.aimedDepartureTime);
+  const late=(exp-aim)>=3*60e3, today=fmtKey.format(new Date()), dk=fmtKey.format(exp);
+  const day=dk===today?"":dk===fmtKey.format(new Date(Date.now()+864e5))?"i morgen":fmtD.format(exp);
+  const main=dir==="from"?`Til ${esc(cleanName(c.destinationDisplay&&c.destinationDisplay.frontText))}`:`Fra ${esc(cleanName(c.quay.stopPlace.name))}`;
+  const sub=dir==="from"?"":`Mot ${esc(cleanName(c.destinationDisplay&&c.destinationDisplay.frontText))} · `;
+  return `<div class="dep${c.cancellation?" cx":late?" late":""}">
+    <span class="dt">${fmtClock.format(exp)}${late&&!c.cancellation?`<s>${fmtClock.format(aim)}</s>`:""}${day?`<small>${day}</small>`:""}</span>
+    <span class="dd"><b>${main}</b><span>${sub}Rute ${esc(c.serviceJourney.line.publicCode||"")}${c.cancellation?` · <span class="cxl">Innstilt</span>`:""}</span></span>
+    <span class="md">${depMode(c)}</span></div>`;
+}
+function depsHtml(){
+  if(!LIVE_DEPS) return `<p class="tnone">Henter avganger …</p>`;
+  if(LIVE_DEPS==="err") return `<p class="tnone">Klarte ikke å hente avganger akkurat nå. Se <a class="lnk" href="https://www.reisnordland.no" target="_blank" rel="noopener">Reis Nordland</a>.</p>`;
+  const {from,to}=LIVE_DEPS, none=`<p class="tnone">Ingen avganger neste døgn.</p>`;
+  return `<div class="deps">
+    <div class="dcol"><h3>Fra Træna</h3>${from.length?from.map(c=>depRow(c,"from")).join(""):none}</div>
+    <div class="dcol"><h3>Til Træna</h3>${to.length?to.map(c=>depRow(c,"to")).join(""):none}</div>
+  </div>`;
+}
+async function liveDeps(){
+  try{
+    const r=await fetch("https://api.entur.io/journey-planner/v3/graphql",{method:"POST",headers:{"Content-Type":"application/json","ET-Client-Name":"traenavaer-vaervarsel"},body:JSON.stringify({query:DEP_Q,variables:{ids:[...DEP_FROM,...DEP_TO]}})});
+    const j=await r.json(); if(!j.data) throw new Error("ingen data");
+    LIVE_DEPS=splitDeps(j.data.stopPlaces.filter(Boolean));
+  }catch(e){ if(!LIVE_DEPS) LIVE_DEPS="err"; }
+  const el=$("deps"); if(el) el.innerHTML=depsHtml();
+}
+
+/* ---------- Sol og dagslys ---------- */
+function sunTimes(day){ // day: Date i Oslo-døgnet
+  const k=fmtKey.format(day); let t=+new Date(k+"T00:00:00Z")-3*3600e3;
+  while(fmtKey.format(new Date(t))!==k) t+=60e3;            // første minutt av døgnet i Oslo
+  const ev={up:null,down:null,lightUp:null,lightDown:null,minutes:0,light:0};
+  let prev=sunAlt(new Date(t));
+  for(let i=1;i<=1440;i++){
+    const tt=t+i*60e3; if(fmtKey.format(new Date(tt))!==k) break;
+    const a=sunAlt(new Date(tt));
+    if(a>-0.833) ev.minutes++; if(a>-6) ev.light++;
+    if(prev<=-0.833&&a>-0.833&&!ev.up) ev.up=tt; if(prev>-0.833&&a<=-0.833) ev.down=tt;
+    if(prev<=-6&&a>-6&&!ev.lightUp) ev.lightUp=tt; if(prev>-6&&a<=-6) ev.lightDown=tt;
+    prev=a;
+  }
+  return ev;
+}
+const hm=m=>`${Math.floor(m/60)} t ${m%60} min`;
+function sunHtml(){
+  const now=new Date(), s=sunTimes(now), y=sunTimes(new Date(+now-864e5));
+  const diff=s.minutes-y.minutes, dtxt=diff===0?"som i går":`${diff>0?"+":"−"}${Math.abs(diff)} min fra i går`;
+  const up=s.up?fmtClock.format(new Date(s.up)):"–", down=s.down?fmtClock.format(new Date(s.down)):"–";
+  const light=s.lightUp&&s.lightDown?`${fmtClock.format(new Date(s.lightUp))}–${fmtClock.format(new Date(s.lightDown))}`:s.light>=1440?"hele døgnet":"–";
+  return `<div class="sun">
+    <div><span class="rl">Soloppgang</span><span class="rv">${s.minutes>=1440?"Midnattssol":up}</span></div>
+    <div><span class="rl">Solnedgang</span><span class="rv">${s.minutes>=1440?"–":down}</span></div>
+    <div><span class="rl">Sol over horisonten</span><span class="rv">${hm(s.minutes)}</span><span class="note">${dtxt}</span></div>
+    <div><span class="rl">Lyst ute</span><span class="rv">${light}</span><span class="note">medregnet demring og skumring</span></div>
+  </div>`;
 }
 
 /* ---------- Beauforts vindskala ---------- */
@@ -690,11 +846,13 @@ function render(doc){
 
   $("app").innerHTML=`
   <div class="cols">
+    <div id="alerts">${alertsHtml(LIVE_ALERTS||doc.alerts)}</div>
     ${banner}
 
     <section class="panel">
       <div class="sec-head"><h2>Været på Træna</h2><a class="lnk note" href="https://www.windy.com/66.500/12.100?66.500,12.100,9" target="_blank" rel="noopener">Se kartet på Windy</a></div>
       ${weatherNow(A)}
+      ${sunHtml()}
       <h3>Sju dager</h3>
       ${days.length?daysList(days):`<p class="note">Langtidsvarsel kommer ved neste oppdatering.</p>`}
       <h3>Vind neste døgn</h3>
@@ -763,9 +921,9 @@ function render(doc){
       if(!last) $("app").innerHTML=`<div class="panel empty">Klarte ikke å hente data akkurat nå. Last inn siden på nytt om litt.</div>`;
     }
   }
-  load();
-  setInterval(load,10*60e3);
-  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load(); });
+  load(); liveAlerts(); liveDeps();
+  setInterval(()=>{ load(); liveAlerts(); liveDeps(); },10*60e3);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ load(); liveAlerts(); liveDeps(); } });
 })();
 </script>
 </body>

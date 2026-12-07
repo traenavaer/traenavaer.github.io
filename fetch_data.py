@@ -5,6 +5,7 @@ Kilder (åpne data, CC BY 4.0 / offentlig):
   - Kartverket: vannstand (varsel med vær, tidevann, målt)
   - MET Norway: værvarsel (locationforecast) og bølger (oceanforecast)
   - NOAA SWPC: Kp-indeks (nordlysaktivitet)
+  - MET Norway: farevarsler (MetAlerts)
   - Reis Nordland: trafikkmeldinger for hurtigbåt og ferge (Træna og NEX 1)
 
 Kjøres av GitHub Actions hver time. Bruker bare Pythons standardbibliotek.
@@ -188,6 +189,35 @@ def fetch_kp(now):
     return out
 
 
+# ---------- MET farevarsler ----------
+ALERT_KEYS = ("title", "area", "eventAwarenessName", "event", "riskMatrixColor", "description",
+              "consequences", "instruction", "geographicDomain", "triggerLevel", "type")
+
+
+def fetch_alerts(now):
+    url = f"https://api.met.no/weatherapi/metalerts/2.0/current.json?lat={LAT:.2f}&lon={LON:.2f}&lang=no"
+    js = json.loads(get(url, "metalerts.json"))
+    out = []
+    for f in js.get("features", []):
+        p = f.get("properties", {})
+        if p.get("type") == "Cancel":
+            continue
+        iv = (f.get("when") or {}).get("interval") or [None, None]
+        end = parse_time(iv[1]) if iv[1] else None
+        if end and end < now:
+            continue
+        a = {k: (p.get(k) or "").strip() if isinstance(p.get(k), str) else p.get(k) for k in ALERT_KEYS}
+        a["id"] = p.get("id")
+        if iv[0]:
+            a["start"] = z(parse_time(iv[0]))
+        if end:
+            a["end"] = z(end)
+        out.append(a)
+    order = {"Red": 0, "Orange": 1, "Yellow": 2}
+    out.sort(key=lambda a: (order.get(a.get("riskMatrixColor"), 3), a.get("start", "")))
+    return out
+
+
 # ---------- Reis Nordland: trafikkmeldinger for båt og ferge ----------
 TRAFFIC_URL = "https://trafikkmelding.reisnordland.no/api/Deviations/Full"
 # Rutene velges på navn (rutenummer står i navnet), så sommer- og vintervarianter kommer med av seg selv.
@@ -263,6 +293,7 @@ def main():
     wx = attempt("vær", fetch_weather, (old.get("weather"), old.get("weather6")))
     kp = attempt("nordlys", fetch_kp, old.get("kp"))
     traffic = attempt("trafikkmeldinger", fetch_traffic, old.get("traffic"))
+    alerts = attempt("farevarsler", fetch_alerts, old.get("alerts"))
     if not water:
         print("Ingen vannstandsdata, avbryter.", errors, file=sys.stderr)
         sys.exit(1)
@@ -273,6 +304,8 @@ def main():
            "kp": kp or []}
     if traffic:
         doc["traffic"] = traffic
+    if alerts is not None:
+        doc["alerts"] = alerts
     if errors:
         doc["errors"] = errors
 

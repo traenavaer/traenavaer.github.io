@@ -2,7 +2,9 @@ name: Oppdater værdata
 
 on:
   schedule:
-    - cron: "7 * * * *"   # hver time, 7 minutter over (UTC)
+    # GitHub hopper ofte over planlagte kjøringer når det er travelt.
+    # Flere forsøk i timen gir jevnere oppdateringer (siden oppdateres sjelden mer enn hvert kvarter).
+    - cron: "4,19,34,49 * * * *"
   workflow_dispatch:       # knapp for å kjøre manuelt under «Actions»
   push:
     branches: [main]
@@ -53,7 +55,7 @@ jobs:
       - name: Hold arbeidsflyten aktiv
         if: github.event_name == 'schedule'
         run: |
-          if [ "$(date -u +%u%H)" = "106" ]; then
+          if [ "$(date -u +%u%H)" = "106" ] && [ "$(date -u +%M)" -lt 15 ]; then
             date -u +%Y-%m-%dT%H:%MZ > keepalive.txt
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
