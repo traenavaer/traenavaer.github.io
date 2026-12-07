@@ -10,6 +10,7 @@ Kilder (åpne data, CC BY 4.0 / offentlig):
 Kjøres av GitHub Actions hver time. Bruker bare Pythons standardbibliotek.
 Kontaktinfo til MET settes i miljøvariabelen CONTACT (f.eks. lenken til repoet).
 """
+import gzip
 import json
 import os
 import re
@@ -41,7 +42,10 @@ def get(url, mock_name):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"})
             with urllib.request.urlopen(req, timeout=40) as r:
-                return r.read()
+                body = r.read()
+            if body[:2] == b"\x1f\x8b":   # noen tjenere sender gzip uansett
+                body = gzip.decompress(body)
+            return body
         except Exception as e:  # noqa: BLE001
             last = e
             time.sleep(5 * (attempt + 1))
