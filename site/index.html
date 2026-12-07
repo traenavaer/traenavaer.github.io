@@ -624,6 +624,7 @@ function trafficPanel(doc){
   }).join("");
   return `<section class="panel full o0">
       <div class="sec-head"><h2>Båt og ferge</h2>${pill}</div>
+      <p class="note"><strong>NB:</strong> «Gjelder til» er hvor lenge Reis Nordland viser meldingen, ikke nødvendigvis hvor lenge avviket varer. Les datoene i selve meldingen for å se hvilke dager den gjelder.</p>
       <div class="tgroups">${groups}</div>
       <p class="note">Trafikkmeldinger fra <a href="https://www.reisnordland.no/trafikkmeldinger" target="_blank" rel="noopener">Reis Nordland</a>, hentet ${fmtTr.format(d(T.fetched))}. Sjekk alltid Reis Nordland før avreise.</p>
     </section>`;
