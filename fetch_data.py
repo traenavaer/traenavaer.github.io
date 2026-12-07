@@ -5,12 +5,14 @@ Kilder (åpne data, CC BY 4.0 / offentlig):
   - Kartverket: vannstand (varsel med vær, tidevann, målt)
   - MET Norway: værvarsel (locationforecast) og bølger (oceanforecast)
   - NOAA SWPC: Kp-indeks (nordlysaktivitet)
+  - Reis Nordland: trafikkmeldinger for hurtigbåt og ferge (Træna og NEX 1)
 
 Kjøres av GitHub Actions hver time. Bruker bare Pythons standardbibliotek.
 Kontaktinfo til MET settes i miljøvariabelen CONTACT (f.eks. lenken til repoet).
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -182,6 +184,57 @@ def fetch_kp(now):
     return out
 
 
+# ---------- Reis Nordland: trafikkmeldinger for båt og ferge ----------
+TRAFFIC_URL = "https://trafikkmelding.reisnordland.no/api/Deviations/Full"
+# Rutene velges på navn (rutenummer står i navnet), så sommer- og vintervarianter kommer med av seg selv.
+TRAFFIC_GROUPS = [
+    ("hurtigbat", "Hurtigbåt til og fra Træna", re.compile(r"Helgelandspendelen|Træna lokal|18-191|18-195", re.I)),
+    ("ferge", "Ferge Træna–Stokkvågen", re.compile(r"Træna\s*[-–]\s*Stokkvågen|18-192", re.I)),
+    ("nex1", "Hurtigbåt Bodø–Sandnessjøen (NEX 1)", re.compile(r"\bNEX\s*1\b|23-731", re.I)),
+]
+
+
+def oslo_time(s):
+    """Reis Nordland oppgir norsk lokaltid uten tidssone."""
+    if not s:
+        return None
+    dt = datetime.fromisoformat(s.split(".")[0])
+    return dt.replace(tzinfo=OSLO) if dt.tzinfo is None else dt
+
+
+def fetch_traffic(now):
+    js = json.loads(get(TRAFFIC_URL, "traffic.json"))
+    if not isinstance(js, list):
+        raise RuntimeError("Uventet svar fra Reis Nordland")
+    groups = [{"key": k, "title": t, "items": []} for k, t, _ in TRAFFIC_GROUPS]
+    for m in js:
+        name = str(m.get("Route_Name") or "")
+        until = oslo_time(m.get("Published_Until"))
+        if until and until < now:
+            continue                      # utløpt melding
+        for g, (_, _, rx) in zip(groups, TRAFFIC_GROUPS):
+            if rx.search(name):
+                created = oslo_time(m.get("Created"))
+                updated = oslo_time(m.get("LastUpdated")) or created
+                text = re.sub(r"\r\n?", "\n", str(m.get("Text") or "")).strip()
+                item = {"id": m.get("Id"), "title": str(m.get("Titel") or "").strip(), "text": text,
+                        "route": name.strip(), "type": m.get("DeviationType_Name") or ""}
+                if created:
+                    item["created"] = z(created)
+                if updated:
+                    item["updated"] = z(updated)
+                if until:
+                    item["until"] = z(until)
+                urls = [u for u in (m.get("Urls") or []) if isinstance(u, (str, dict))]
+                if urls and m.get("ShowUrls"):
+                    item["urls"] = urls
+                g["items"].append(item)
+                break
+    for g in groups:
+        g["items"].sort(key=lambda i: i.get("updated", ""), reverse=True)
+    return {"fetched": z(now), "groups": groups}
+
+
 def main():
     now = datetime.now(timezone.utc)
     if os.environ.get("NOW"):
@@ -205,6 +258,7 @@ def main():
     waves = attempt("bølger", fetch_waves, old.get("waves"))
     wx = attempt("vær", fetch_weather, (old.get("weather"), old.get("weather6")))
     kp = attempt("nordlys", fetch_kp, old.get("kp"))
+    traffic = attempt("trafikkmeldinger", fetch_traffic, old.get("traffic"))
     if not water:
         print("Ingen vannstandsdata, avbryter.", errors, file=sys.stderr)
         sys.exit(1)
@@ -213,6 +267,8 @@ def main():
     doc = {"updated": z(now), "station": "Træna (TAZ)", "levels": LEVELS,
            "water": water, "waves": waves or [], "weather": weather or [], "weather6": weather6 or [],
            "kp": kp or []}
+    if traffic:
+        doc["traffic"] = traffic
     if errors:
         doc["errors"] = errors
 

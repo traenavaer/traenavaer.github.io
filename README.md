@@ -50,5 +50,8 @@ Har du for eksempel `traena-vaer.no`:
 - Varselet til telefonen kommer fortsatt fra Claude, som før. Det påvirkes ikke av nettsiden.
 - Kilder: [Kartverket](https://www.kartverket.no/til-sjos/se-havniva) og [MET Norway](https://api.met.no) (CC BY 4.0),
   [NOAA SWPC](https://www.swpc.noaa.gov/products/planetary-k-index). Kildene er oppgitt nederst på siden.
+- Båt og ferge: trafikkmeldinger hentes fra Reis Nordland for Helgelandspendelen og Træna lokal (hurtigbåt),
+  Træna–Stokkvågen (ferge) og NEX 1 Bodø–Sandnessjøen. Rutene velges med `TRAFFIC_GROUPS` i `fetch_data.py`
+  (søk på rutenavn eller rutenummer, slik de står på reisnordland.no/trafikkmeldinger).
 - Endre sted: koordinatene står øverst i `fetch_data.py` (`LAT`, `LON`) og i `site/index.html` (`LAT`, `LON`, brukes til å regne ut når det er mørkt).
   Stormflonivåene (`LEVELS`) gjelder målestasjonen på Træna.

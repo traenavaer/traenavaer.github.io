@@ -124,6 +124,21 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
 .night dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:.88rem}
 .night dt{color:var(--muted)} .night dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
 .a0{--c:var(--cloud-dk)} .a1{--c:var(--warn)} .a2{--c:var(--aurora)} .a3{--c:var(--aurora)}
+/* boat and ferry traffic messages */
+.tgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 20px}
+.tgroup{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tgroup h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--fg);border-bottom:2px solid var(--accent);padding-bottom:4px}
+.tgroup h3 .cnt{font-family:var(--mono);font-size:.75rem;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:400}
+.tmsg{border:1px solid var(--rule);border-left:4px solid var(--c,var(--warn));border-radius:6px;padding:8px 10px;background:var(--panel)}
+.tmsg summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:1px}
+.tmsg summary::-webkit-details-marker{display:none}
+.tmsg summary::after{content:"Vis mer";font-size:.78rem;color:var(--accent)}
+.tmsg[open] summary::after{content:"Vis mindre"}
+.tmsg .tt{font-weight:600;line-height:1.3}
+.tmsg .tm{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.tmsg .tx{white-space:pre-line;margin:8px 0 0;font-size:.92rem;overflow-wrap:anywhere}
+.tmsg.cx{--c:var(--crit)} .tmsg.info{--c:var(--accent)}
+.tnone{font-size:.9rem;color:var(--muted);margin:0;padding:6px 0}
 .cols{display:flex;flex-direction:column;gap:20px}
 .col{display:contents}
 .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o0{order:0}
@@ -163,7 +178,7 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
 
   <div id="app"><div class="panel empty">Henter siste varsel for vær, flo og fjære, bølger og nordlys. Data oppdateres automatisk hver time.</div></div>
 
-  <p class="note">Kilder: vær fra MET sitt punktvarsel for Træna (samme som på yr.no), varsler og ikke målinger. Vannstand og stormflo fra <a href="https://www.kartverket.no/til-sjos/se-havniva" target="_blank" rel="noopener">Kartverket (Se havnivå)</a> i samarbeid med MET. Bølger fra MET oceanforecast for et punkt like vest for Træna (åpent hav, så bølgene inne mellom holmene blir lavere). Nordlysaktivitet (Kp) fra <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a>. Dette er et hjelpeverktøy, ikke et offisielt farevarsel. Sjekk alltid farevarsler på <a href="https://www.yr.no/nb/farevarsler" target="_blank" rel="noopener">yr.no</a>. Data: CC BY 4.0.</p>
+  <p class="note">Kilder: vær fra MET sitt punktvarsel for Træna (samme som på yr.no), varsler og ikke målinger. Vannstand og stormflo fra <a href="https://www.kartverket.no/til-sjos/se-havniva" target="_blank" rel="noopener">Kartverket (Se havnivå)</a> i samarbeid med MET. Bølger fra MET oceanforecast for et punkt like vest for Træna (åpent hav, så bølgene inne mellom holmene blir lavere). Nordlysaktivitet (Kp) fra <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a>. Trafikkmeldinger for båt og ferge fra <a href="https://www.reisnordland.no/trafikkmeldinger" target="_blank" rel="noopener">Reis Nordland</a>. Dette er et hjelpeverktøy, ikke et offisielt farevarsel. Sjekk alltid farevarsler på <a href="https://www.yr.no/nb/farevarsler" target="_blank" rel="noopener">yr.no</a>. Data: CC BY 4.0.</p>
 </div>
 
 <script>
@@ -584,6 +599,36 @@ function levelsList(L){
   $("levels").innerHTML=rows.map(([k,n,t])=>`<span class="v">${L[k].toFixed(0)}</span><span><strong>${n}</strong><br><span class="note">${t}</span></span><span class="k">${k}</span>`).join("");
 }
 
+/* ---------- båt og ferge ---------- */
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtTr=new Intl.DateTimeFormat("nb-NO",{timeZone:TZ,weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+function trafficPanel(doc){
+  const T=doc.traffic;
+  if(!T||!T.groups) return "";
+  const now=Date.now();
+  const all=T.groups.flatMap(g=>g.items.filter(i=>!i.until||d(i.until)>now));
+  const hard=all.some(i=>/kansell|kansel|innstil|værforbehold|stengt/i.test(i.title+" "+i.text));
+  const pill=all.length
+    ?`<span class="pill ${hard?"s3":"s1"}">${all.length} ${all.length===1?"melding":"meldinger"}</span>`
+    :`<span class="pill s0">Ingen avvik</span>`;
+  const groups=T.groups.map(g=>{
+    const items=g.items.filter(i=>!i.until||d(i.until)>now);
+    const body=items.length?items.map(i=>{
+      const txt=i.title+" "+i.text;
+      const cls=/kansell|kansel|innstil|værforbehold|stengt/i.test(txt)?"cx":/fartøy|bytte|info/i.test(i.title)?"info":"";
+      const meta=[i.updated?`Lagt ut ${fmtTr.format(d(i.updated))}`:"", i.until?`gjelder til ${fmtTr.format(d(i.until))}`:""].filter(Boolean).join(" · ");
+      const links=(i.urls||[]).map(u=>{const href=typeof u==="string"?u:(u.Url||u.url||""); const lab=typeof u==="string"?u:(u.Text||u.Title||href); return /^https?:\/\//.test(href)?`<a class="lnk" href="${esc(href)}" target="_blank" rel="noopener">${esc(lab)}</a>`:"";}).join(" ");
+      return `<details class="tmsg ${cls}"><summary><span class="tt">${esc(i.title||"Melding")}</span><span class="tm">${esc(i.route)}${i.type?` · ${esc(i.type)}`:""}</span><span class="tm">${esc(meta)}</span></summary><p class="tx">${esc(i.text)}</p>${links?`<p class="note">${links}</p>`:""}</details>`;
+    }).join(""):`<p class="tnone">Ingen meldinger nå.</p>`;
+    return `<div class="tgroup"><h3><span>${esc(g.title)}</span><span class="cnt">${items.length||""}</span></h3>${body}</div>`;
+  }).join("");
+  return `<section class="panel full o0">
+      <div class="sec-head"><h2>Båt og ferge</h2>${pill}</div>
+      <div class="tgroups">${groups}</div>
+      <p class="note">Trafikkmeldinger fra <a href="https://www.reisnordland.no/trafikkmeldinger" target="_blank" rel="noopener">Reis Nordland</a>, hentet ${fmtTr.format(d(T.fetched))}. Sjekk alltid Reis Nordland før avreise.</p>
+    </section>`;
+}
+
 /* ---------- page ---------- */
 function render(doc){
   const L=doc.levels, W=doc.water, V=doc.waves||[], A=doc.weather||[], A6=doc.weather6||[];
@@ -615,6 +660,7 @@ function render(doc){
   $("app").innerHTML=`
   <div class="cols">
     ${banner?`<div class="full o0">${banner}</div>`:""}
+    ${trafficPanel(doc)}
     <div class="col">
     <section class="panel o1">
       <div class="sec-head"><h2>Været på Træna</h2><a class="lnk note" href="https://www.windy.com/66.500/12.100?66.500,12.100,9" target="_blank" rel="noopener">Se kartet på Windy</a></div>
