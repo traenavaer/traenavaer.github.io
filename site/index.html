@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Vær, flo og fjære, stormflo, bølger og nordlys for Træna.">
-<meta name="theme-color" content="#0d6672">
+<meta name="theme-color" content="#0b1217">
 <title>Værvarsel Træna</title>
 <style>*,*::before,*::after{box-sizing:border-box}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -15,40 +15,27 @@
 <style>
 /* Layout: one instrument column for the island — weather now and seven days first, then tide (flo og fjære) with storm surge, then waves, then aurora visibility, then the reference levels. */
 :root{
-  --bg:#edf1f3; --panel:#ffffff; --fg:#122630; --muted:#5b6d76; --rule:#cfd9de;
-  --accent:#0d6672; --tide:#8aa3ae; --gust:#7c5aa6;
-  --sun:#e0a21b; --moon:#8a9aa6; --cloud:#b5c3ca; --cloud-dk:#8797a0; --rain:#2f7fbf; --snow:#7fa6c4; --bolt:#e0a21b;
-  --aurora:#1f9a76; --night:#dfe6ea; --kp:#1f9a76;
-  --ok:#2f7d4f; --ok-bg:#e1f0e6; --warn:#a66a00; --warn-bg:#fbefd6;
-  --high:#c2410c; --high-bg:#fde4d6; --crit:#a3122a; --crit-bg:#f9dbe0;
+  color-scheme:dark;
+  --bg:#0b1217; --panel:#111b21; --panel2:#16222a; --fg:#dde6e9; --muted:#8a9ca4; --rule:#1e2b33;
+  --accent:#5cc3cd; --tide:#5d7681; --gust:#b79be0;
+  --sun:#f2bf45; --moon:#c3ced6; --cloud:#5d717b; --cloud-dk:#7d929c; --rain:#5fb0ee; --snow:#a9cbe6; --bolt:#f2bf45;
+  --aurora:#5fe0b0; --night:#0a1216; --kp:#5fe0b0;
+  --ok:#5fc489; --ok-bg:#132a1c; --warn:#f0b443; --warn-bg:#2e230b;
+  --high:#ff8a4c; --high-bg:#35190d; --crit:#ff6b80; --crit-bg:#371117;
   --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0c171d; --panel:#13232b; --fg:#e3ecef; --muted:#93a6ae; --rule:#24363f;
-  --accent:#4cc3cf; --tide:#5d7681; --gust:#b79be0;
-  --sun:#f2bf45; --moon:#c3ced6; --cloud:#5d717b; --cloud-dk:#7d929c; --rain:#5fb0ee; --snow:#a9cbe6; --bolt:#f2bf45;
-  --aurora:#5fe0b0; --night:#0a1419; --kp:#5fe0b0;
-  --ok:#5fc489; --ok-bg:#16301f; --warn:#f0b443; --warn-bg:#33270c;
-  --high:#ff8a4c; --high-bg:#3a1d0f; --crit:#ff6b80; --crit-bg:#3d1219; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0c171d; --panel:#13232b; --fg:#e3ecef; --muted:#93a6ae; --rule:#24363f;
-  --accent:#4cc3cf; --tide:#5d7681; --gust:#b79be0;
-  --sun:#f2bf45; --moon:#c3ced6; --cloud:#5d717b; --cloud-dk:#7d929c; --rain:#5fb0ee; --snow:#a9cbe6; --bolt:#f2bf45;
-  --aurora:#5fe0b0; --night:#0a1419; --kp:#5fe0b0;
-  --ok:#5fc489; --ok-bg:#16301f; --warn:#f0b443; --warn-bg:#33270c;
-  --high:#ff8a4c; --high-bg:#3a1d0f; --crit:#ff6b80; --crit-bg:#3d1219; color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
-.wrap{max-width:860px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
-header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding-block:24px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:0 4px}
 h1{font-family:var(--display);font-weight:700;font-size:2.4rem;letter-spacing:.01em;margin:0;line-height:1;text-wrap:balance}
-h2{font-family:var(--display);font-weight:600;font-size:1.35rem;letter-spacing:.02em;margin:0;text-transform:uppercase}
+h2{font-family:var(--display);font-weight:600;font-size:1.3rem;letter-spacing:.05em;margin:0;text-transform:uppercase}
 h3{font-family:var(--display);font-weight:600;font-size:1.05rem;letter-spacing:.04em;margin:0;text-transform:uppercase;color:var(--muted)}
 .meta{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
-.panel{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
-.banner{border-radius:6px;padding:12px 16px;border-left:6px solid var(--c);background:var(--cbg);display:flex;flex-direction:column;gap:4px}
+.banner{border-radius:12px;padding:12px 16px;border-left:6px solid var(--c);background:var(--cbg);display:flex;flex-direction:column;gap:4px}
 .banner p{margin:0}
 .s0{--c:var(--ok);--cbg:var(--ok-bg)} .s1{--c:var(--warn);--cbg:var(--warn-bg)}
 .s2{--c:var(--high);--cbg:var(--high-bg)} .s3,.s4{--c:var(--crit);--cbg:var(--crit-bg)}
@@ -81,7 +68,7 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
 .cur circle.gdot{stroke:var(--gust);stroke-width:2}
 .cur rect{fill:var(--fg)}
 .cur text{fill:var(--panel);font-weight:600;font-size:10.5px}
-.readout{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.readout{background:var(--panel2);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .rt{font-family:var(--display);font-weight:600;font-size:1.25rem;letter-spacing:.02em}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 16px}
 .rgrid div{display:flex;flex-direction:column;min-width:0}
@@ -118,7 +105,7 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
 .nights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
 .night dd{white-space:nowrap}
 .dayrow .t{white-space:nowrap}
-.night{border-radius:6px;padding:12px 14px;border:1px solid var(--rule);border-top:5px solid var(--c);display:flex;flex-direction:column;gap:6px;min-width:0}
+.night{border-radius:8px;padding:12px 14px;background:var(--panel2);border:1px solid var(--rule);border-top:5px solid var(--c);display:flex;flex-direction:column;gap:6px;min-width:0}
 .night .nd{font-family:var(--display);font-weight:600;font-size:1.1rem;letter-spacing:.02em}
 .night .verdict{font-family:var(--display);font-weight:700;font-size:1.45rem;line-height:1.1;color:var(--c)}
 .night dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:.88rem}
@@ -129,7 +116,7 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
 .tgroup{display:flex;flex-direction:column;gap:6px;min-width:0}
 .tgroup h3{font-size:1.12rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--fg);border-bottom:2px solid var(--accent);padding-bottom:4px}
 .tgroup h3 .cnt{font-family:var(--mono);font-size:.75rem;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:400}
-.tmsg{border:1px solid var(--rule);border-left:5px solid var(--c,var(--warn));border-radius:6px;padding:10px 12px;background:var(--panel)}
+.tmsg{background:var(--panel2)!important;border:1px solid var(--rule);border-left:5px solid var(--c,var(--warn));border-radius:6px;padding:10px 12px;background:var(--panel)}
 .tmsg summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}
 .tmsg summary::-webkit-details-marker{display:none}
 .tmsg summary::after{content:"Vis mer";font-size:.86rem;font-weight:600;color:var(--accent);margin-top:2px}
@@ -139,16 +126,22 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
 .tmsg .tx{white-space:pre-line;margin:10px 0 0;font-size:1rem;line-height:1.55;overflow-wrap:anywhere}
 .tmsg.cx{--c:var(--crit)} .tmsg.info{--c:var(--accent)}
 .tnone{font-size:.95rem;color:var(--muted);margin:0;padding:6px 0}
-.cols{display:flex;flex-direction:column;gap:20px}
-.col{display:contents}
-.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o0{order:0}
-@media (min-width:1100px){
-  .wrap{max-width:1400px}
-  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
-  .col{display:flex;flex-direction:column;gap:20px;min-width:0}
-  .full{grid-column:1/-1}
-  h1{font-size:2.8rem}
-}
+.cols{display:flex;flex-direction:column;gap:16px}
+.foot{font-size:.82rem;color:var(--muted);margin:0;padding:0 4px;line-height:1.55}
+.foot a{color:var(--accent)}
+/* Beaufort */
+.bft{display:flex;flex-direction:column}
+.brow{display:grid;grid-template-columns:34px minmax(96px,1fr) 98px minmax(0,2.2fr);gap:4px 12px;align-items:center;padding:7px 8px;border-bottom:1px solid var(--rule);border-radius:6px}
+.brow:last-child{border-bottom:0}
+.brow .bn{font-family:var(--display);font-weight:700;font-size:1.15rem;text-align:center;border-radius:6px;padding:1px 0;color:#0b1217;background:var(--bc)}
+.brow .bnm{font-weight:600}
+.brow .bms{font-family:var(--mono);font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.brow .bfx{font-size:.88rem;color:var(--muted)}
+.brow.hit{background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent)}
+.brow .tag{display:inline-block;margin-left:6px;font-size:.7rem;font-weight:600;padding:0 7px;border-radius:999px;background:var(--accent);color:#0b1217;vertical-align:1px}
+.brow .tag.mx{background:var(--warn)}
+.bhead{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+@media (max-width:600px){ .brow{grid-template-columns:30px 1fr auto;} .brow .bfx{grid-column:2/-1} }
 @media (max-width:600px){
   .wrap{gap:14px;padding-block:14px 32px}
   .cols{gap:14px}
@@ -178,7 +171,7 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
 
   <div id="app"><div class="panel empty">Henter siste varsel for vær, flo og fjære, bølger og nordlys. Data oppdateres automatisk hver time.</div></div>
 
-  <p class="note">Kilder: vær fra MET sitt punktvarsel for Træna (samme som på yr.no), varsler og ikke målinger. Vannstand og stormflo fra <a href="https://www.kartverket.no/til-sjos/se-havniva" target="_blank" rel="noopener">Kartverket (Se havnivå)</a> i samarbeid med MET. Bølger fra MET oceanforecast for et punkt like vest for Træna (åpent hav, så bølgene inne mellom holmene blir lavere). Nordlysaktivitet (Kp) fra <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a>. Trafikkmeldinger for båt og ferge fra <a href="https://www.reisnordland.no/trafikkmeldinger" target="_blank" rel="noopener">Reis Nordland</a>. Dette er et hjelpeverktøy, ikke et offisielt farevarsel. Sjekk alltid farevarsler på <a href="https://www.yr.no/nb/farevarsler" target="_blank" rel="noopener">yr.no</a>. Data: CC BY 4.0.</p>
+  <p class="foot">Kilder: vær fra MET sitt punktvarsel for Træna (samme som på yr.no), varsler og ikke målinger. Vannstand og stormflo fra <a href="https://www.kartverket.no/til-sjos/se-havniva" target="_blank" rel="noopener">Kartverket (Se havnivå)</a> i samarbeid med MET. Bølger fra MET oceanforecast for et punkt like vest for Træna (åpent hav, så bølgene inne mellom holmene blir lavere). Nordlysaktivitet (Kp) fra <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a>. Trafikkmeldinger for båt og ferge fra <a href="https://www.reisnordland.no/trafikkmeldinger" target="_blank" rel="noopener">Reis Nordland</a>. Dette er et hjelpeverktøy, ikke et offisielt farevarsel. Sjekk alltid farevarsler på <a href="https://www.yr.no/nb/farevarsler" target="_blank" rel="noopener">yr.no</a>. Data: CC BY 4.0.</p>
 </div>
 
 <script>
@@ -308,7 +301,7 @@ function weatherNow(A){
       <div><div class="temp">${cur.ta!=null?Math.round(cur.ta)+"°":"–"}</div><div class="desc">${symText(cur.sym)} · ${fmtClock.format(d(cur.t))}</div></div>
     </div>
     <div class="wx">
-      <div><span class="rl">Vind</span><span class="rv">${nb(cur.ws)} m/s</span><span class="note">fra ${dirName(cur.wd)} · ${WIND_NAMES[windStatus(cur.ws)].toLowerCase()}</span></div>
+      <div><span class="rl">Vind</span><span class="rv">${nb(cur.ws)} m/s</span><span class="note">fra ${dirName(cur.wd)} · ${BFT[bftOf(cur.ws)][2].toLowerCase()} (${bftOf(cur.ws)})</span></div>
       <div><span class="rl">Vindkast</span><span class="rv">${cur.wg!=null?nb(cur.wg)+" m/s":"–"}</span></div>
       <div><span class="rl">Lufttrykk</span><span class="rv">${cur.p!=null?cur.p.toFixed(0)+" hPa":"–"}</span><span class="note">${trend}</span></div>
       <div><span class="rl">Nedbør</span><span class="rv">${cur.pr!=null?nb(cur.pr)+" mm/t":"–"}</span><span class="note">skydekke ${cur.cl!=null?Math.round(cur.cl)+" %":"–"}</span></div>
@@ -317,7 +310,7 @@ function weatherNow(A){
 
 /* ---------- charts ---------- */
 const SC={};
-const MOB=()=>matchMedia("(max-width:600px)").matches, WIDE=()=>matchMedia("(min-width:1100px)").matches;
+const MOB=()=>matchMedia("(max-width:600px)").matches, WIDE=()=>false;
 function geo(kind){ if(MOB()) return {w:400,ml:32,mr:8}; if(kind==="aurora"&&WIDE()) return {w:1240,ml:44,mr:96}; return {w:760,ml:44,mr:96}; }
 // threshold label: right margin on large screens, inside the plot above the line on phones
 function thLabel(w,mr,y,c,txt){ return MOB()?`<text x="${w-mr-2}" y="${y-4}" text-anchor="end" style="fill:${c}">${txt}</text>`:`<text x="${w-mr+6}" y="${y+3}" style="fill:${c}">${txt}</text>`; }
@@ -622,11 +615,48 @@ function trafficPanel(doc){
     }).join(""):`<p class="tnone">Ingen meldinger nå.</p>`;
     return `<div class="tgroup"><h3><span>${esc(g.title)}</span><span class="cnt">${items.length||""}</span></h3>${body}</div>`;
   }).join("");
-  return `<section class="panel full o0">
+  return `<section class="panel">
       <div class="sec-head"><h2>Båt og ferge</h2>${pill}</div>
       <p class="note"><strong>NB:</strong> «Gjelder til» er hvor lenge Reis Nordland viser meldingen, ikke nødvendigvis hvor lenge avviket varer. Les datoene i selve meldingen for å se hvilke dager den gjelder.</p>
       <div class="tgroups">${groups}</div>
       <p class="note">Trafikkmeldinger fra <a href="https://www.reisnordland.no/trafikkmeldinger" target="_blank" rel="noopener">Reis Nordland</a>, hentet ${fmtTr.format(d(T.fetched))}. Sjekk alltid Reis Nordland før avreise.</p>
+    </section>`;
+}
+
+/* ---------- Beauforts vindskala ---------- */
+const BFT=[
+  [0,0.2,"Stille","Speilblank sjø. Røyken stiger rett opp."],
+  [0.3,1.5,"Flau vind","Små krusninger på sjøen uten skum."],
+  [1.6,3.3,"Svak vind","Små bølger med glatte topper. Vinden kjennes i ansiktet."],
+  [3.4,5.4,"Lett bris","Toppene begynner å brekke, enkelte skumskavler. Flagg strekker seg."],
+  [5.5,7.9,"Laber bris","Mindre bølger, mange skumskavler. Støv og løse papir løftes."],
+  [8.0,10.7,"Frisk bris","Middels bølger, skumskavler overalt og noe sjøsprøyt."],
+  [10.8,13.8,"Liten kuling","Store bølger med hvite skumtopper. Paraply er vanskelig å bruke."],
+  [13.9,17.1,"Stiv kuling","Sjøen hoper seg opp, skummet blåser i striper. Tungt å gå mot vinden."],
+  [17.2,20.7,"Sterk kuling","Høye bølger der toppene brekker. Kvister brekker av trærne."],
+  [20.8,24.4,"Liten storm","Høye bølger, tette skumstriper og sjøsprøyt som gir dårlig sikt. Mindre skader på hus."],
+  [24.5,28.4,"Full storm","Svært høye bølger, sjøen blir hvit av skum. Trær rykkes opp."],
+  [28.5,32.6,"Sterk storm","Ekstremt høye bølger. Store skader."],
+  [32.7,null,"Orkan","Lufta er full av skum og sjøsprøyt, sjøen er helt hvit. Svært store ødeleggelser."],
+];
+const BFT_C=["#3f6170","#3f6c78","#3f7a7f","#46867c","#4f9274","#6a9e62","#c9b04a","#e0a03f","#f08a3c","#f06b45","#e6534f","#d9465e","#c73a6e"];
+function bftOf(ws){ if(ws==null) return null; let b=0; for(let i=0;i<BFT.length;i++){ if(ws>=BFT[i][0]-0.05) b=i; } return b; }
+function beaufortPanel(A){
+  const now=Date.now();
+  const cur=A&&A.length?A.reduce((a,b)=>Math.abs(d(b.t)-now)<Math.abs(d(a.t)-now)?b:a):null;
+  const next=(A||[]).filter(r=>d(r.t)>=now-3600e3&&d(r.t)<=now+24*3600e3);
+  const mx=next.length?next.reduce((a,b)=>(b.ws||0)>(a.ws||0)?b:a):null;
+  const bc=cur?bftOf(cur.ws):null, bm=mx?bftOf(mx.ws):null;
+  const rows=BFT.map(([lo,hi,n,fx],i)=>{
+    const tags=(i===bc?`<span class="tag">Nå</span>`:"")+(i===bm&&bm!==bc?`<span class="tag mx">Maks neste døgn</span>`:"");
+    return `<div class="brow${i===bc||i===bm?" hit":""}"><span class="bn" style="--bc:${BFT_C[i]}">${i}</span><span class="bnm">${n}${tags}</span><span class="bms">${hi==null?`over ${nb(lo)}`:`${nb(lo)}–${nb(hi)}`} m/s</span><span class="bfx">${fx}</span></div>`;
+  }).join("");
+  const lead=cur?`Nå: ${BFT[bc][2].toLowerCase()} (${bc}), ${nb(cur.ws)} m/s.${mx&&bm!==bc?` Sterkeste vind neste døgn: ${BFT[bm][2].toLowerCase()} (${bm}), ${nb(mx.ws)} m/s ${fmtHM(mx.t)}.`:""}`:"";
+  return `<section class="panel">
+      <h2>Beauforts vindskala</h2>
+      ${lead?`<p class="lead">${lead}</p>`:""}
+      <div class="bft"><div class="brow bhead" style="border-bottom:1px solid var(--rule)"><span>Nr</span><span>Navn</span><span>Middelvind</span><span class="hidem">Kjennetegn</span></div>${rows}</div>
+      <p class="note">Beaufort-tallet gjelder middelvind, ikke vindkast. Kastene kan være mye sterkere.</p>
     </section>`;
 }
 
@@ -660,10 +690,9 @@ function render(doc){
 
   $("app").innerHTML=`
   <div class="cols">
-    ${banner?`<div class="full o0">${banner}</div>`:""}
-    ${trafficPanel(doc)}
-    <div class="col">
-    <section class="panel o1">
+    ${banner}
+
+    <section class="panel">
       <div class="sec-head"><h2>Været på Træna</h2><a class="lnk note" href="https://www.windy.com/66.500/12.100?66.500,12.100,9" target="_blank" rel="noopener">Se kartet på Windy</a></div>
       ${weatherNow(A)}
       <h3>Sju dager</h3>
@@ -673,15 +702,9 @@ function render(doc){
       <div class="legend"><span><i></i>Middelvind</span><span><i class="g"></i>Vindkast</span><span>Pilene viser hvor vinden blåser mot</span></div>
     </section>
 
-    <section class="panel o4">
-      <div class="sec-head"><h2>Bølger</h2>${sx(vs,WAVE_NAMES[vs])}</div>
-      <p class="lead">${mv?`Høyeste bølger ute: ${nb(mv.hs)} m fra ${dirName(mv.dir)} ${fmtT.format(d(mv.t))}.`:"Ingen bølgedata."}</p>
-      <div class="chart" id="chv">${chartWaves(doc)}</div>
-      <p class="note">Signifikant bølgehøyde på åpent hav vest for Træna. Linja følger tidspunktet du har valgt under flo og fjære.</p>
-    </section>
-    </div>
-    <div class="col">
-    <section class="panel o2">
+    ${trafficPanel(doc)}
+
+    <section class="panel">
       <div class="sec-head"><h2>Flo og fjære</h2>${sx(ws,"Vannstand: "+NAMES[ws].toLowerCase())}</div>
       <p class="lead">${tideLead}</p>
       ${tideTable(doc)}
@@ -694,15 +717,14 @@ function render(doc){
       <p class="note">«Vær» er hvor mye vind og lufttrykk løfter eller senker vannet i forhold til vanlig tidevann. Lavtrykk og pålandsvind løfter vannet, høytrykk senker det.</p>
     </section>
 
-    <section class="panel o3">
-      <h2>Slik leses nivåene</h2>
-      <p class="note">Alle høyder er i cm over sjøkartnull, samme nivå som tidevannstabellen. Grensene er hentet fra Kartverkets nivåer for målestasjonen på Træna.</p>
-      <div class="levels" id="levels"></div>
+    <section class="panel">
+      <div class="sec-head"><h2>Bølger</h2>${sx(vs,WAVE_NAMES[vs])}</div>
+      <p class="lead">${mv?`Høyeste bølger ute: ${nb(mv.hs)} m fra ${dirName(mv.dir)} ${fmtT.format(d(mv.t))}.`:"Ingen bølgedata."}</p>
+      <div class="chart" id="chv">${chartWaves(doc)}</div>
+      <p class="note">Signifikant bølgehøyde på åpent hav vest for Træna. Linja følger tidspunktet du har valgt under flo og fjære.</p>
     </section>
 
-    </div>
-
-    <section class="panel full o5">
+    <section class="panel">
       <div class="sec-head"><h2>Nordlys</h2>${tonight?`<span class="pill" style="--c:var(--aurora);--cbg:transparent;border:1px solid var(--aurora)">${tonight.key===fmtKey.format(new Date())?"I natt":"Neste natt"}: ${tonight.verdict.toLowerCase()}</span>`:""}</div>
       ${nightCards(nights)}
       <div class="chart" id="cha">${chartAurora(doc)}</div>
@@ -713,6 +735,14 @@ function render(doc){
       <div class="ends"><span>${fmtT.format(d(doc.weather[0].t))}</span><span>${fmtT.format(d(doc.weather[doc.weather.length-1].t))}</span></div>`:""}
       <p class="note">Træna ligger under nordlysbeltet, så nordlys kan sees selv ved lav aktivitet (Kp 1–2). Det avgjørende er som regel skyene. Kp-varselet fra NOAA gjelder tre døgn fram. Lenger fram vurderes bare sikten.</p>
     </section>
+
+    <section class="panel">
+      <h2>Slik leses nivåene</h2>
+      <p class="note">Alle høyder er i cm over sjøkartnull, samme nivå som tidevannstabellen. Grensene er hentet fra Kartverkets nivåer for målestasjonen på Træna.</p>
+      <div class="levels" id="levels"></div>
+    </section>
+
+    ${beaufortPanel(A)}
   </div>`;
   levelsList(L);
   setupScrub(doc);
