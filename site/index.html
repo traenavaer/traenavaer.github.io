@@ -177,6 +177,7 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
 .sun .rv{font-size:1.05rem}
 .foot{font-size:.82rem;color:var(--muted);margin:0;padding:0 4px;line-height:1.55}
 .foot a{color:var(--accent)}
+.vc{margin:6px 0 0;text-align:center;font-size:.68rem;color:var(--muted);opacity:.4;font-variant-numeric:tabular-nums;min-height:1em}
 /* Beaufort */
 .bft{display:flex;flex-direction:column}
 .brow{display:grid;grid-template-columns:34px minmax(96px,1fr) 98px minmax(0,2.2fr);gap:4px 12px;align-items:center;padding:7px 8px;border-bottom:1px solid var(--rule);border-radius:6px}
@@ -220,6 +221,7 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
   <div id="app"><div class="panel empty">Henter siste varsel for vær, flo og fjære, bølger og nordlys. Data oppdateres automatisk hver time.</div></div>
 
   <p class="foot">Kilder: vær fra MET sitt punktvarsel for Træna (samme som på yr.no), varsler og ikke målinger. Vannstand og stormflo fra <a href="https://www.kartverket.no/til-sjos/se-havniva" target="_blank" rel="noopener">Kartverket (Se havnivå)</a> i samarbeid med MET. Bølger fra MET oceanforecast for et punkt like vest for Træna (åpent hav, så bølgene inne mellom holmene blir lavere). Nordlysaktivitet (Kp) fra <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a>. Trafikkmeldinger for båt og ferge fra <a href="https://www.reisnordland.no/trafikkmeldinger" target="_blank" rel="noopener">Reis Nordland</a>. Dette er et hjelpeverktøy, ikke et offisielt farevarsel. Sjekk alltid farevarsler på <a href="https://www.yr.no/nb/farevarsler" target="_blank" rel="noopener">yr.no</a>. Data: CC BY 4.0.</p>
+  <p class="vc" id="vc" aria-hidden="true"></p>
 </div>
 
 <script>
@@ -939,6 +941,16 @@ function render(doc){
   setInterval(()=>{ load(); liveAlerts(); liveDeps(); },10*60e3);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ load(); liveAlerts(); liveDeps(); } });
 })();
+</script>
+<!-- Besøksteller (GoatCounter: ingen informasjonskapsler, statistikken er privat) -->
+<script data-goatcounter="https://traenavaer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+(async()=>{ try{
+  const r=await fetch("https://traenavaer.goatcounter.com/counter/TOTAL.json");
+  if(!r.ok) return;
+  const j=await r.json(); const n=String(j.count||"").replace(/[\s,.\u202f]/g,"");
+  if(n) document.getElementById("vc").textContent=Number(n).toLocaleString("nb-NO")+" besøk";
+}catch(e){} })();
 </script>
 </body>
 </html>
