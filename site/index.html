@@ -186,6 +186,7 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
 .brow .bnm{font-weight:600}
 .brow .bms{font-family:var(--mono);font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .brow .bfx{font-size:.88rem;color:var(--muted)}
+.brow .bfun{display:block;margin-top:2px;font-style:italic;color:var(--fg);opacity:.85}
 .brow.hit{background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent)}
 .brow .tag{display:inline-block;margin-left:6px;font-size:.7rem;font-weight:600;padding:0 7px;border-radius:999px;background:var(--accent);color:#0b1217;vertical-align:1px}
 .brow .tag.mx{background:var(--warn)}
@@ -797,19 +798,19 @@ function sunHtml(){
 
 /* ---------- Beauforts vindskala ---------- */
 const BFT=[
-  [0,0.2,"Stille","Speilblank sjø. Røyken stiger rett opp."],
-  [0.3,1.5,"Flau vind","Små krusninger på sjøen uten skum."],
-  [1.6,3.3,"Svak vind","Små bølger med glatte topper. Vinden kjennes i ansiktet."],
-  [3.4,5.4,"Lett bris","Toppene begynner å brekke, enkelte skumskavler. Flagg strekker seg."],
-  [5.5,7.9,"Laber bris","Mindre bølger, mange skumskavler. Støv og løse papir løftes."],
-  [8.0,10.7,"Frisk bris","Middels bølger, skumskavler overalt og noe sjøsprøyt."],
-  [10.8,13.8,"Liten kuling","Store bølger med hvite skumtopper. Paraply er vanskelig å bruke."],
-  [13.9,17.1,"Stiv kuling","Sjøen hoper seg opp, skummet blåser i striper. Tungt å gå mot vinden."],
-  [17.2,20.7,"Sterk kuling","Høye bølger der toppene brekker. Kvister brekker av trærne."],
-  [20.8,24.4,"Liten storm","Høye bølger, tette skumstriper og sjøsprøyt som gir dårlig sikt. Mindre skader på hus."],
-  [24.5,28.4,"Full storm","Svært høye bølger, sjøen blir hvit av skum. Trær rykkes opp."],
-  [28.5,32.6,"Sterk storm","Ekstremt høye bølger. Store skader."],
-  [32.7,null,"Orkan","Lufta er full av skum og sjøsprøyt, sjøen er helt hvit. Svært store ødeleggelser."],
+  [0,0.2,"Stille","Speilblank sjø. Røyken stiger rett opp.","Så blikkstilt at du hør måsan prat på Husøy."],
+  [0.3,1.5,"Flau vind","Små krusninger på sjøen uten skum.","Røyken fra pipa veit ikkje kor han ska gå."],
+  [1.6,3.3,"Svak vind","Små bølger med glatte topper. Vinden kjennes i ansiktet.","Akkurat passe te å tørk klesvasken. Om han ikkje regne."],
+  [3.4,5.4,"Lett bris","Toppene begynner å brekke, enkelte skumskavler. Flagg strekker seg.","Flagget e oppe og vise sæ fram. Fin dag på sjøen."],
+  [5.5,7.9,"Laber bris","Mindre bølger, mange skumskavler. Støv og løse papir løftes.","Kepsen sitt på, men han tenke på å dra."],
+  [8.0,10.7,"Frisk bris","Middels bølger, skumskavler overalt og noe sjøsprøyt.","No kjem det litt drag i det. Hold godt i kaffekoppen."],
+  [10.8,13.8,"Liten kuling","Store bølger med hvite skumtopper. Paraply er vanskelig å bruke.","Paraplyen? Den e i Selvær no."],
+  [13.9,17.1,"Stiv kuling","Sjøen hoper seg opp, skummet blåser i striper. Tungt å gå mot vinden.","Du går framoverlent som ein skihopper og kjem ikkje ein meter."],
+  [17.2,20.7,"Sterk kuling","Høye bølger der toppene brekker. Kvister brekker av trærne.","No blæs det så hardt at støvlan fyk av føttern."],
+  [20.8,24.4,"Liten storm","Høye bølger, tette skumstriper og sjøsprøyt som gir dårlig sikt. Mindre skader på hus.","Trampolinen e på vei te naboen. Igjen."],
+  [24.5,28.4,"Full storm","Svært høye bølger, sjøen blir hvit av skum. Trær rykkes opp.","Bølgan e høgar enn huset, og måsan går te fots."],
+  [28.5,32.6,"Sterk storm","Ekstremt høye bølger. Store skader.","Hold dæ inne. Sjøl Trænstaven ser ut som han vurdere å flytt."],
+  [32.7,null,"Orkan","Lufta er full av skum og sjøsprøyt, sjøen er helt hvit. Svært store ødeleggelser.","Sjøen e kvit, lufta e salt, og bilen din har flytta te Lovund."],
 ];
 const BFT_C=["#3f6170","#3f6c78","#3f7a7f","#46867c","#4f9274","#6a9e62","#c9b04a","#e0a03f","#f08a3c","#f06b45","#e6534f","#d9465e","#c73a6e"];
 function bftOf(ws){ if(ws==null) return null; let b=0; for(let i=0;i<BFT.length;i++){ if(ws>=BFT[i][0]-0.05) b=i; } return b; }
@@ -819,9 +820,9 @@ function beaufortPanel(A){
   const next=(A||[]).filter(r=>d(r.t)>=now-3600e3&&d(r.t)<=now+24*3600e3);
   const mx=next.length?next.reduce((a,b)=>(b.ws||0)>(a.ws||0)?b:a):null;
   const bc=cur?bftOf(cur.ws):null, bm=mx?bftOf(mx.ws):null;
-  const rows=BFT.map(([lo,hi,n,fx],i)=>{
+  const rows=BFT.map(([lo,hi,n,fx,fun],i)=>{
     const tags=(i===bc?`<span class="tag">Nå</span>`:"")+(i===bm&&bm!==bc?`<span class="tag mx">Maks neste døgn</span>`:"");
-    return `<div class="brow${i===bc||i===bm?" hit":""}"><span class="bn" style="--bc:${BFT_C[i]}">${i}</span><span class="bnm">${n}${tags}</span><span class="bms">${hi==null?`over ${nb(lo)}`:`${nb(lo)}–${nb(hi)}`} m/s</span><span class="bfx">${fx}</span></div>`;
+    return `<div class="brow${i===bc||i===bm?" hit":""}"><span class="bn" style="--bc:${BFT_C[i]}">${i}</span><span class="bnm">${n}${tags}</span><span class="bms">${hi==null?`over ${nb(lo)}`:`${nb(lo)}–${nb(hi)}`} m/s</span><span class="bfx">${fx}<span class="bfun">«${fun}»</span></span></div>`;
   }).join("");
   const lead=cur?`Nå: ${BFT[bc][2].toLowerCase()} (${bc}), ${nb(cur.ws)} m/s.${mx&&bm!==bc?` Sterkeste vind neste døgn: ${BFT[bm][2].toLowerCase()} (${bm}), ${nb(mx.ws)} m/s ${fmtHM(mx.t)}.`:""}`:"";
   return `<section class="panel">
