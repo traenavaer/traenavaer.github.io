@@ -949,7 +949,7 @@ function render(doc){
   const r=await fetch("https://traenavaer.goatcounter.com/counter/TOTAL.json");
   if(!r.ok) return;
   const j=await r.json(); const n=String(j.count||"").replace(/[\s,.\u202f]/g,"");
-  if(n) document.getElementById("vc").textContent=Number(n).toLocaleString("nb-NO")+" besøk";
+  if(Number(n)>0) document.getElementById("vc").textContent=Number(n).toLocaleString("nb-NO")+" besøk";
 }catch(e){} })();
 </script>
 </body>
