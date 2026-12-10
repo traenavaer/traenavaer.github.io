@@ -177,6 +177,8 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
 .sun .rv{font-size:1.05rem}
 .foot{font-size:.82rem;color:var(--muted);margin:0;padding:0 4px;line-height:1.55}
 .foot a{color:var(--accent)}
+.feels{font-size:1rem;color:var(--muted);margin-top:2px}
+.feels b{color:var(--fg);font-weight:700}
 .vc{margin:6px 0 0;text-align:center;font-size:.68rem;color:var(--muted);opacity:.4;font-variant-numeric:tabular-nums;min-height:1em}
 /* Beaufort */
 .bft{display:flex;flex-direction:column}
@@ -340,6 +342,14 @@ function daysList(days){
 }
 
 /* ---------- weather now ---------- */
+/* Følt temperatur (vindavkjøling, samme formel som MET/yr bruker): gjelder ved 10 °C eller kaldere og litt vind */
+function feelsLike(ta,ws){
+  if(ta==null) return null;
+  const v=(ws||0)*3.6;
+  if(ta>10||v<4.8) return ta;
+  const p=Math.pow(v,0.16);
+  return 13.12+0.6215*ta-11.37*p+0.3965*ta*p;
+}
 function weatherNow(A){
   if(!A||!A.length) return `<p class="note">Værdata kommer ved neste oppdatering.</p>`;
   const now=Date.now();
@@ -349,7 +359,7 @@ function weatherNow(A){
   const trend=dp==null?"–":dp<=-1?`↓ ${nb(dp)} siste 3 t`:dp>=1?`↑ +${nb(dp)} siste 3 t`:"stabilt siste 3 t";
   return `<div class="now">
       ${icon(cur.sym)}
-      <div><div class="temp">${cur.ta!=null?Math.round(cur.ta)+"°":"–"}</div><div class="desc">${symText(cur.sym)} · ${fmtClock.format(d(cur.t))}</div></div>
+      <div><div class="temp">${cur.ta!=null?Math.round(cur.ta)+"°":"–"}</div><div class="desc">${symText(cur.sym)} · ${fmtClock.format(d(cur.t))}</div>${(()=>{const f=feelsLike(cur.ta,cur.ws); return f==null?"":`<div class="feels">Føles som <b>${Math.round(f)}°</b></div>`;})()}</div>
     </div>
     <div class="wx">
       <div><span class="rl">Vind</span><span class="rv">${nb(cur.ws)} m/s</span><span class="note">fra ${dirName(cur.wd)} · ${BFT[bftOf(cur.ws)][2].toLowerCase()} (${bftOf(cur.ws)})</span></div>
