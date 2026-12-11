@@ -37,11 +37,29 @@ jobs:
       - name: Hent forrige data (reserve hvis en kilde svikter)
         run: curl -fsSL "${{ steps.pages.outputs.base_url }}/data.json" -o site/data.json || true
 
+      # Netatmo gir ny innloggingsnøkkel hver gang. Den nyeste ligger kryptert i mellomlageret.
+      - name: Hent lagret Netatmo-nøkkel
+        uses: actions/cache/restore@v4
+        with:
+          path: .netatmo
+          key: netatmo-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: netatmo-
+
       - name: Hent nye data
         env:
           OUT: site/data.json
           CONTACT: ${{ github.server_url }}/${{ github.repository }}
+          NETATMO_CLIENT_ID: ${{ secrets.NETATMO_CLIENT_ID }}
+          NETATMO_CLIENT_SECRET: ${{ secrets.NETATMO_CLIENT_SECRET }}
+          NETATMO_REFRESH_TOKEN: ${{ secrets.NETATMO_REFRESH_TOKEN }}
         run: python fetch_data.py
+
+      - name: Lagre ny Netatmo-nøkkel
+        if: always() && hashFiles('.netatmo/rt.enc') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .netatmo
+          key: netatmo-${{ github.run_id }}-${{ github.run_attempt }}
 
       - uses: actions/upload-pages-artifact@v3
         with:

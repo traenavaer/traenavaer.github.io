@@ -177,6 +177,12 @@ tr.day td{font-family:var(--display);font-weight:600;font-size:1rem;letter-spaci
 .sun .rv{font-size:1.05rem}
 .foot{font-size:.82rem;color:var(--muted);margin:0;padding:0 4px;line-height:1.55}
 .foot a{color:var(--accent)}
+.station{padding-top:12px;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:8px}
+.station .sth{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.station .sth .note{text-transform:none;letter-spacing:0;font-weight:400}
+.station .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(95,196,137,.18)}
+.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 16px}
+.stg div{display:flex;flex-direction:column;min-width:0}
 .feels{font-size:1rem;color:var(--muted);margin-top:2px}
 .feels b{color:var(--fg);font-weight:700}
 .vc{margin:6px 0 0;text-align:center;font-size:.68rem;color:var(--muted);opacity:.4;font-variant-numeric:tabular-nums;min-height:1em}
@@ -349,6 +355,23 @@ function feelsLike(ta,ws){
   if(ta>10||v<4.8) return ta;
   const p=Math.pow(v,0.16);
   return 13.12+0.6215*ta-11.37*p+0.3965*ta*p;
+}
+/* Egen værstasjon (Netatmo) */
+function stationHtml(N){
+  if(!N||N.ta==null||!N.t) return "";
+  const age=(Date.now()-d(N.t))/60e3;
+  if(age>180) return "";
+  const neg=v=>String(v).replace("-","−");
+  const tr={up:" ↑",down:" ↓",stable:""}[N.trend]||"";
+  const ago=age<2?"akkurat nå":age<60?`for ${Math.round(age)} min siden`:`kl. ${fmtClock.format(d(N.t))}`;
+  const cells=[
+    `<div><span class="rl">Temperatur</span><span class="rv">${neg(nb(N.ta))}°${tr}</span>${N.tmin!=null&&N.tmax!=null?`<span class="note">i dag ${neg(nb(N.tmin))}° til ${neg(nb(N.tmax))}°</span>`:""}</div>`,
+    N.rh!=null?`<div><span class="rl">Luftfuktighet</span><span class="rv">${Math.round(N.rh)} %</span></div>`:"",
+    N.ws!=null?`<div><span class="rl">Vind</span><span class="rv">${nb(N.ws)} m/s</span>${N.wg!=null?`<span class="note">kast ${nb(N.wg)} m/s</span>`:""}</div>`:"",
+    N.rain24!=null?`<div><span class="rl">Nedbør siste døgn</span><span class="rv">${nb(N.rain24)} mm</span>${N.rain1h?`<span class="note">${nb(N.rain1h)} mm siste time</span>`:""}</div>`:"",
+    N.p!=null&&N.ws==null&&N.rain24==null?`<div><span class="rl">Lufttrykk</span><span class="rv">${Math.round(N.p)} hPa</span></div>`:"",
+  ].join("");
+  return `<div class="station"><div class="sth"><span class="dot"></span>Målt på værstasjonen på Træna <span class="note">${ago}</span></div><div class="stg">${cells}</div></div>`;
 }
 function weatherNow(A){
   if(!A||!A.length) return `<p class="note">Værdata kommer ved neste oppdatering.</p>`;
@@ -879,6 +902,7 @@ function render(doc){
     <section class="panel">
       <div class="sec-head"><h2>Været på Træna</h2><a class="lnk note" href="https://www.windy.com/66.500/12.100?66.500,12.100,9" target="_blank" rel="noopener">Se kartet på Windy</a></div>
       ${weatherNow(A)}
+      ${stationHtml(doc.netatmo)}
       ${sunHtml()}
       <h3>Sju dager</h3>
       ${days.length?daysList(days):`<p class="note">Langtidsvarsel kommer ved neste oppdatering.</p>`}

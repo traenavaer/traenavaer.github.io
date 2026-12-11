@@ -16,6 +16,9 @@ import json
 import os
 import re
 import sys
+import urllib.error
+import urllib.parse
+import subprocess
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -189,6 +192,100 @@ def fetch_kp(now):
     return out
 
 
+# ---------- Netatmo: målinger fra egen værstasjon ----------
+# Nøklene ligger som hemmeligheter i GitHub (NETATMO_CLIENT_ID, NETATMO_CLIENT_SECRET, NETATMO_REFRESH_TOKEN).
+# Netatmo gir en ny refresh-nøkkel ved hver innlogging. Den nyeste lagres kryptert i .netatmo/rt.enc,
+# som arbeidsflyten tar vare på i GitHub sitt mellomlager (actions/cache) til neste kjøring.
+NETATMO_FILE = os.path.join(".netatmo", "rt.enc")
+
+
+def _nt_crypt(data, decrypt):
+    args = ["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-a", "-A", "-pass", "env:NETATMO_CLIENT_SECRET"]
+    if decrypt:
+        args.append("-d")
+    r = subprocess.run(args, input=data, capture_output=True, check=True)
+    return r.stdout
+
+
+def _nt_post(url, fields):
+    body = urllib.parse.urlencode(fields).encode()
+    req = urllib.request.Request(url, data=body, headers={"User-Agent": UA,
+                                 "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Netatmo svarte {e.code}") from None   # aldri skriv ut nøkler
+
+
+def _nt_token():
+    cid, sec = os.environ.get("NETATMO_CLIENT_ID"), os.environ.get("NETATMO_CLIENT_SECRET")
+    candidates = []
+    if os.path.exists(NETATMO_FILE):
+        try:
+            candidates.append(_nt_crypt(open(NETATMO_FILE, "rb").read(), True).decode().strip())
+        except Exception:  # noqa: BLE001
+            pass
+    if os.environ.get("NETATMO_REFRESH_TOKEN"):
+        candidates.append(os.environ["NETATMO_REFRESH_TOKEN"].strip())
+    last = None
+    for rt in dict.fromkeys(c for c in candidates if c):
+        try:
+            js = _nt_post("https://api.netatmo.com/oauth2/token", {
+                "grant_type": "refresh_token", "refresh_token": rt, "client_id": cid, "client_secret": sec})
+        except Exception as e:  # noqa: BLE001
+            last = e
+            continue
+        new_rt = js.get("refresh_token") or rt
+        os.makedirs(os.path.dirname(NETATMO_FILE), exist_ok=True)
+        with open(NETATMO_FILE, "wb") as f:
+            f.write(_nt_crypt(new_rt.encode(), False))
+        return js["access_token"]
+    raise RuntimeError(f"Fikk ikke logget inn hos Netatmo ({last}). Lag en ny refresh token og legg den i GitHub.")
+
+
+def fetch_netatmo(now):
+    if MOCK_DIR and os.path.exists(os.path.join(MOCK_DIR, "netatmo.json")):
+        js = json.loads(get("", "netatmo.json"))
+    else:
+        if not (os.environ.get("NETATMO_CLIENT_ID") and os.environ.get("NETATMO_CLIENT_SECRET")):
+            return None                     # ikke satt opp: hopp stille over
+        token = _nt_token()
+        req = urllib.request.Request("https://api.netatmo.com/api/getstationsdata",
+                                     headers={"User-Agent": UA, "Authorization": f"Bearer {token}"})
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                js = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"Netatmo svarte {e.code}") from None
+    devs = (js.get("body") or {}).get("devices") or []
+    if not devs:
+        raise RuntimeError("Fant ingen værstasjon på Netatmo-kontoen")
+    dev = devs[0]
+    out = {}
+    ts = lambda s: z(datetime.fromtimestamp(s, timezone.utc)) if s else None  # noqa: E731
+    main_d = dev.get("dashboard_data") or {}
+    if main_d.get("Pressure") is not None:          # bare lufttrykk fra innendørsmodulen, ikke innetemperatur
+        out["p"] = main_d.get("Pressure")
+    for m in dev.get("modules") or []:
+        dd = m.get("dashboard_data") or {}
+        if not dd or m.get("reachable") is False:
+            continue
+        t = m.get("type")
+        if t == "NAModule1":                        # utendørs
+            out.update({"ta": dd.get("Temperature"), "rh": dd.get("Humidity"), "t": ts(dd.get("time_utc")),
+                        "tmin": dd.get("min_temp"), "tmax": dd.get("max_temp"), "trend": dd.get("temp_trend")})
+        elif t == "NAModule3":                      # regnmåler
+            out.update({"rain1h": dd.get("sum_rain_1"), "rain24": dd.get("sum_rain_24")})
+        elif t == "NAModule2":                      # vindmåler (km/t -> m/s)
+            kmh = lambda v: round(v / 3.6, 1) if v is not None else None  # noqa: E731
+            out.update({"ws": kmh(dd.get("WindStrength")), "wg": kmh(dd.get("GustStrength")), "wd": dd.get("WindAngle")})
+    if out.get("ta") is None:
+        raise RuntimeError("Fant ingen utendørsmåling fra Netatmo")
+    out["fetched"] = z(now)
+    return out
+
+
 # ---------- MET farevarsler ----------
 ALERT_KEYS = ("title", "area", "eventAwarenessName", "event", "riskMatrixColor", "description",
               "consequences", "instruction", "geographicDomain", "triggerLevel", "type")
@@ -294,6 +391,7 @@ def main():
     kp = attempt("nordlys", fetch_kp, old.get("kp"))
     traffic = attempt("trafikkmeldinger", fetch_traffic, old.get("traffic"))
     alerts = attempt("farevarsler", fetch_alerts, old.get("alerts"))
+    netatmo = attempt("egen værstasjon", fetch_netatmo, old.get("netatmo"))
     if not water:
         print("Ingen vannstandsdata, avbryter.", errors, file=sys.stderr)
         sys.exit(1)
@@ -306,6 +404,8 @@ def main():
         doc["traffic"] = traffic
     if alerts is not None:
         doc["alerts"] = alerts
+    if netatmo:
+        doc["netatmo"] = netatmo
     if errors:
         doc["errors"] = errors
 
