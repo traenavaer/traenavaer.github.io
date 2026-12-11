@@ -215,11 +215,19 @@ def _nt_post(url, fields):
         with urllib.request.urlopen(req, timeout=40) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"Netatmo svarte {e.code}") from None   # aldri skriv ut nøkler
+        why = ""
+        try:
+            err = json.loads(e.read())
+            why = str(err.get("error") or "")[:40]          # f.eks. invalid_grant / invalid_client, aldri nøkler
+        except Exception:  # noqa: BLE001
+            pass
+        raise RuntimeError(f"Netatmo svarte {e.code} {why}".strip()) from None
 
 
 def _nt_token():
-    cid, sec = os.environ.get("NETATMO_CLIENT_ID"), os.environ.get("NETATMO_CLIENT_SECRET")
+    cid = (os.environ.get("NETATMO_CLIENT_ID") or "").strip()
+    sec = (os.environ.get("NETATMO_CLIENT_SECRET") or "").strip()
+    os.environ["NETATMO_CLIENT_SECRET"] = sec
     candidates = []
     if os.path.exists(NETATMO_FILE):
         try:
@@ -227,7 +235,7 @@ def _nt_token():
         except Exception:  # noqa: BLE001
             pass
     if os.environ.get("NETATMO_REFRESH_TOKEN"):
-        candidates.append(os.environ["NETATMO_REFRESH_TOKEN"].strip())
+        candidates.append(re.sub(r"\s+", "", os.environ["NETATMO_REFRESH_TOKEN"]))
     last = None
     for rt in dict.fromkeys(c for c in candidates if c):
         try:
